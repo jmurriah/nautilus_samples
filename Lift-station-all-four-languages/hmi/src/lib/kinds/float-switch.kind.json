@@ -1,0 +1,16 @@
+{
+  "model": "models/float-switch-high.glb",
+  "bounds": {
+    "size": [0.45, 0.45, 0.2],
+    "center": [0.12, -0.18, 0]
+  },
+  "labelAt": [0, 0.08, 0],
+  "status": "{Tripped?TRIPPED:clear}",
+  "ports": {
+    "cable": { "at": { "part": "Clamp", "anchor": "top" } }
+  },
+  "drive": [
+    { "mesh": "Tether", "turn": { "axis": "z", "deg": { "bind": "Level", "scale": 9.847, "offset": -835.6, "min": 0, "max": 90 } } },
+    { "mesh": "Float", "tint": { "bind": "Tripped", "on": "high" } }
+  ]
+}
