@@ -1,0 +1,49 @@
+# epic-bench — the office groov EPIC as nautilus I/O
+#
+# An Opto 22 GRV-EPIC-PR1 with four modules (24 DI, 12 DO, 12 ICTD
+# temperature inputs, 24 voltage inputs) driven by the nautilus runtime over
+# OptoMMP, the processor's own memory-mapped protocol — the same seam Opto's
+# own CODESYS runtime uses. Nothing runs on the EPIC but its stock firmware:
+# no PAC Control strategy, no CODESYS, no license. The chassis was imported,
+# not typed:
+#
+#   naut optommp browse --host <epic>     what the processor reports
+#   naut optommp import --host <epic> --manifest-host 127.0.0.1 --scan-rate 20ms --scratch-floats 1
+#                                         → optommp_manifest.yaml + tags/optommp.yaml
+#
+#   naut check .     validate offline
+#   naut test  .     the acceptance suite, virtual time, no EPIC needed
+#   naut run   .     on the EPIC itself (the manifest dials 127.0.0.1): http://localhost:8086;
+#                    from another machine, set the manifest's host to the EPIC's address
+#   naut run -m sim.yaml .   no EPIC at all: the chassis simulated (sim.yaml)
+#
+# bench.st is deliberately small — a heartbeat on the last output, the
+# pushbuttons mirrored to the outputs, the two wired analog channels copied
+# onto named tags and the temperature published to the EPIC's scratchpad —
+# because the point of this project is the round trip, not the logic. One
+# addition: with HoldAfterOutage on, after an outage the lamps stay dark
+# until BenchAck is written (lib/io_hold.st, the driver's EPIC__Online /
+# __Outages / __WatchdogTrips status tags). The same project runs on the
+# EPIC itself; see README.md.
+name: epic-bench
+
+server:
+  addr: "localhost:8086"
+  online-edits: true
+  # The 3D screen, once built (cd hmi && npm install && npm run build): the
+  # chassis itself with its channel lamps lit from the tags. Tolerates being
+  # absent. Serves it at "/"; the built-in dashboard moves to "/_nautilus/".
+  hmi: hmi/build
+
+driver:
+  type: optommp
+  manifest: optommp_manifest.yaml   # polls every 20 ms (the manifest's scan-rate)
+
+tasks:
+  - program: bench.st
+    scan: 20ms
+    dt-tag: BenchDtS
+
+tag-files:
+  - tags/optommp.yaml   # the I/O, generated from the processor by naut optommp import
+  - tags/bench.yaml     # the program's own: heartbeat, analog names, outage hold
